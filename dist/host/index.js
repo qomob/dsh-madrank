@@ -39,10 +39,10 @@ export { Config };
 export const name = 'dsh-madrank';
 /** 相对配置的 API 兼容导出（旧版本消费方/工具可能读取）。 */
 export const SETTINGS_NS = MADRANK_ENTRY_ID;
-/** cordis DI：投影缝 + 官方 timer 服务。
- * ⚠️ 加载器只挂载此处声明过的服务；timer 随 dsh-base 挂载，
- * 读取经 ctx.get('timer')，无缝环境回退全局计时器。 */
-export const inject = ['sessionProjections', 'timer'];
+/** cordis DI：仅硬依赖投影缝；timer 在 0.2.x 为 'timer'、在 0.4.x 改名为 'std:timer'，
+ * 若写死任一名称都会在另一版本卡死在「等待依赖」。运行期由 timerOf(ctx) 按顺序可选取用，
+ * 无缝环境回退全局计时器（且由 disposers 回收）。 */
+export const inject = ['sessionProjections'];
 // ── 身份与存储 ──────────────────────────────────────────────
 /** 匿名安装 ID：本地生成 UUID，服务端加盐哈希后才是 anonId（换机=新身份）。 */
 function resolveAnonId() {
@@ -256,7 +256,7 @@ function buildDefinition() {
     };
 }
 export function apply(ctx, config) {
-    debugLog(dataDir(), `apply v0.6.0 config=${JSON.stringify(readSettings(config))}`);
+    debugLog(dataDir(), `apply v0.6.2 config=${JSON.stringify(readSettings(config))}`);
     const log = ctx.logger ?? {
         info: (m) => console.info('[madrank]', m),
         warn: (m, ...rest) => console.warn('[madrank]', m, ...rest),
@@ -291,10 +291,12 @@ export function apply(ctx, config) {
         log.warn('sessionProjections seam absent — plugin idle');
     }
 }
-/** 官方 timer 服务优先；无缝环境（测试/裸跑）回退全局计时器（disposer 同形）。 */
+/** 官方 timer 服务优先（0.4.x 'std:timer' → 0.2.x 'timer'）；无缝环境（测试/裸跑）回退全局计时器（disposer 同形）。 */
 function timerOf(ctx) {
     const get = ctx.get;
-    const t = (typeof get === 'function' ? get('timer') : undefined);
+    const t = (typeof get === 'function'
+        ? (get.call(ctx, 'std:timer') ?? get.call(ctx, 'timer'))
+        : undefined);
     const timer = t ?? ctx.timer;
     if (timer && typeof timer.timeout === 'function' && typeof timer.interval === 'function') {
         return { timeout: (cb, d) => timer.timeout(cb, d), interval: (cb, d) => timer.interval(cb, d) };

@@ -1,6 +1,6 @@
 {
   "name": "@qomob/dsh-madrank",
-  "version": "0.6.0",
+  "version": "0.6.2",
   "description": "MADRank Usage — track your AI usage in DeepSeek Harness, see how you rank.",
   "license": "MIT",
   "type": "module",
@@ -40,7 +40,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-rc.1 <0.3.0"
+    "dsh": ">=0.2.2-rc.1 <0.3.0 || >=0.4.0-rc.1 <0.5.0"
   },
   "scripts": {
     "build": "npm run build:host && npm run build:client",

@@ -261,7 +261,7 @@ TypeScript · React · Zod · Vitest.
 
 Local usage projection, 7/30-day history, top models, streak, Quick View, Settings and the daily aggregated sync protocol are implemented; golden-case and real-traffic reconciliation and DSH compatibility verification pass.
 
-**v0.6.0 targets DSH 0.2.2-rc.1** (`engines.dsh: >=0.2.2-rc.1 <0.3.0`; plugin model: `Config` + `configForms` + slot-prop session data). On older DSH builds the browser half waits for activation — upgrade DSH first. The Host syncs daily aggregates to MADRank and publishes the accepted race record through a dedicated client-visible projection (`madrankRank`).
+**v0.6.2 targets DSH 0.2.2-rc.1 and 0.4.0-rc.1** (`engines.dsh: >=0.2.2-rc.1 <0.3.0 || >=0.4.0-rc.1 <0.5.0`; plugin model: `Config` + `configForms` + slot-prop session data; optional `std:timer`/`timer` lookup so Host activation never stalls). On older DSH builds the browser half waits for activation — upgrade DSH first. The Host syncs daily aggregates to MADRank and publishes the accepted race record through a dedicated client-visible projection (`madrankRank`).
 
 ---
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../src/index.ts'
+import { apply, inject } from '../src/index.ts'
 import { buildView, initState, applyEvent } from '../src/fold.ts'
 import type { ProjectionRegistryLike } from '../src/compat.ts'
 
@@ -150,5 +150,31 @@ describe('apply(ctx) 接线路径（结构化兼容层，无需真实宿主）',
       logger: { info: () => {}, warn: () => { warned = true }, error: () => {} },
     } as never)
     expect(warned).toBe(true)
+  })
+
+  it('DSH 0.4.x 兼容：inject 不硬依赖 timer，且优先经 ctx.get("std:timer") 取计时器', async () => {
+    expect(inject).toEqual(['sessionProjections'])
+    await withTempUsageDir(async () => {
+      const interval = vi.fn(() => () => {})
+      const getCalls: string[] = []
+      const registry: ProjectionRegistryLike = {
+        register() { return () => {} },
+        onChanged() { return () => {} },
+      }
+      const ctx = {
+        sessionProjections: registry,
+        get(key: string) {
+          expect(this).toBe(ctx)
+          getCalls.push(key)
+          if (key === 'std:timer') return { timeout: () => () => {}, interval }
+          return undefined
+        },
+        logger: { info: () => {}, warn: () => {}, error: () => {} },
+      }
+      apply(ctx as never)
+      await flush()
+      expect(getCalls).toContain('std:timer')
+      expect(interval).toHaveBeenCalledTimes(1)
+    })
   })
 })
